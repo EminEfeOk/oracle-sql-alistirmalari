@@ -112,6 +112,7 @@ from signups s left join confirmations c
 group by s.user_id;
 
 -- 620. Not Boring Movies
+
 select id, movie, description ,rating
 from cinema c
 where not exists (
@@ -130,12 +131,14 @@ from prices p left join unitssold u
 group by p.product_id;
 
 -- 1075. Project Employees I
+
 select project_id , round(avg(e.experience_years),2) as average_years
 from employee e right join project p
     on e.employee_id = p.employee_id
 group by project_id;
 
 -- 1633. Percentage of Users Attended a Contest
+
 select contest_id, round((count(r.user_id) / (select count(*) as count_u from users) * 100),2) percentage
 from register r left join users u
     on r.user_id = u.user_id
@@ -143,6 +146,7 @@ group by contest_id
 order by 2 desc , 1 ;
 
 -- 1211. Queries Quality and Percentage
+
 select query_name , round(avg(rating / position),2) as quality,
     round (avg(case 
         when rating < 3 then 1
@@ -171,6 +175,7 @@ group by to_char(trans_date, 'YYYY-MM'), country
 order by 1;
 
 -- 1174. Immediate Food Delivery II
+
 select round(
 sum(
     case
@@ -186,6 +191,7 @@ where (customer_id,order_date) in (
 );
 
 -- 550. Game Play Analysis IV
+
 with first_date as(
     select player_id , min(event_date) as first_date
     from activity
@@ -199,3 +205,67 @@ round(sum(case
 end) / count(distinct a.player_id), 2)as fraction
 from activity a , first_date f
 where a.player_id = f.player_id;
+
+-- 2356. Number of Unique Subjects Taught by Each Teacher
+
+select teacher_id, count(distinct subject_id) as cnt
+from teacher 
+group by teacher_id;
+
+-- 1141. User Activity for the Past 30 Days I
+
+select to_char(activity_date,'YYYY-MM-DD') as day , count(distinct user_id) as active_users
+from activity 
+where activity_date between to_date('2019-07-27' , 'YYYY-MM-DD') - 29 and to_date('2019-07-27', 'YYYY-MM-DD')
+group by activity_date;
+
+-- 1070. Product Sales Analysis III
+
+with first_year as (
+    select product_id , min(year) as fy
+    from sales
+    group by product_id 
+)
+select s.product_id , f.fy as first_year , s.quantity , s.price
+from sales s , first_year f
+where s.product_id = f.product_id and s.year = f.fy;
+
+-- 596. Classes With at Least 5 Students
+
+with std as (
+    select class ,  count(*)
+    from courses
+    group by class
+    having count(*) >= 5
+)
+
+select distinct c.class
+from courses c , std s
+where c.class = s.class;
+
+-- 1729. Find Followers Count
+
+select user_id, count(*) as followers_count
+from followers
+group by user_id
+order by 1;
+
+-- 619. Biggest Single Number
+
+with b_s_num as (
+    select num
+    from mynumbers  
+    group by num
+    having count(num) = 1
+)
+select max(b.num) as num
+from mynumbers m , b_s_num b
+where m.num = b.num;
+
+-- 1045. Customers Who Bought All Products
+
+select customer_id 
+from customer c ,product p
+where c.product_key = p.product_key
+group by customer_id
+having count(distinct c.product_key) = (select count(*) from product);
