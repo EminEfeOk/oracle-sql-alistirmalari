@@ -110,3 +110,92 @@ select s.user_id,
 from signups s left join confirmations c
     on s.user_id = c.user_id
 group by s.user_id;
+
+-- 620. Not Boring Movies
+select id, movie, description ,rating
+from cinema c
+where not exists (
+    select 1
+    from cinema ci
+    where c.id = ci.id and (description = 'boring' or mod(id,2) = 0)
+)
+order by 4 desc;
+
+-- 1251. Average Selling Price 
+
+-- tekrar bak bu soruya onemli 
+select p.product_id ,  NVL(ROUND(SUM(units * price) / NULLIF(SUM(units), 0), 2), 0) as average_price 
+from prices p left join unitssold u
+    on p.product_id = u.product_id and purchase_date between start_date and end_date
+group by p.product_id;
+
+-- 1075. Project Employees I
+select project_id , round(avg(e.experience_years),2) as average_years
+from employee e right join project p
+    on e.employee_id = p.employee_id
+group by project_id;
+
+-- 1633. Percentage of Users Attended a Contest
+select contest_id, round((count(r.user_id) / (select count(*) as count_u from users) * 100),2) percentage
+from register r left join users u
+    on r.user_id = u.user_id
+group by contest_id
+order by 2 desc , 1 ;
+
+-- 1211. Queries Quality and Percentage
+select query_name , round(avg(rating / position),2) as quality,
+    round (avg(case 
+        when rating < 3 then 1
+        else 0
+    end) * 100 , 2) as poor_query_percentage
+from queries 
+group by query_name;
+
+-- 1193. Monthly Transactions I
+
+select to_char(trans_date, 'YYYY-MM') as month,
+    country , count(*) as trans_count,
+    sum(
+        case 
+            when state = 'approved' then 1
+            else 0
+        end
+    ) as approved_count,
+    sum (amount) as trans_total_amount,
+    sum(case 
+        when state = 'approved' then amount
+        else 0
+    end) as approved_total_amount
+from transactions
+group by to_char(trans_date, 'YYYY-MM'), country
+order by 1;
+
+-- 1174. Immediate Food Delivery II
+select round(
+sum(
+    case
+        when order_date = customer_pref_delivery_date then 1
+        else 0
+    end
+) / count(*) * 100 ,2) as immediate_percentage
+from delivery
+where (customer_id,order_date) in (
+    select customer_id , min(order_date)
+    from delivery
+    group by customer_id
+);
+
+-- 550. Game Play Analysis IV
+with first_date as(
+    select player_id , min(event_date) as first_date
+    from activity
+    group by player_id
+)
+
+select  
+round(sum(case 
+    when a.event_date = f.first_date + 1 then 1
+    else 0
+end) / count(distinct a.player_id), 2)as fraction
+from activity a , first_date f
+where a.player_id = f.player_id;
