@@ -269,3 +269,115 @@ from customer c ,product p
 where c.product_key = p.product_key
 group by customer_id
 having count(distinct c.product_key) = (select count(*) from product);
+
+
+--Advanced Select and Joins
+
+-- 1731. The Number of Employees Which Report to Each Employee
+
+select e.employee_id , e.name ,
+    sum(case
+        when e.employee_id = em.reports_to then 1
+        else 0
+    end) as reports_count,
+    round(avg(case
+        when e.employee_id = em.reports_to then em.age
+        else 0
+    end)) as average_age
+from employees e , employees em
+where e.employee_id = em.reports_to
+group by e.employee_id , e.name
+order by 1;
+
+-- 1789. Primary Department for Each Employee -- tekrar bak 
+
+select employee_id , department_id 
+from employee
+where primary_flag = 'Y'
+union all 
+select employee_id, min(department_id) as department_id
+from employee
+group by employee_id
+having count(*) = 1;
+
+-- 610. Triangle Judgement
+
+select x , y, z , case
+    when x + y <= z then 'No'
+    when x + z <= y then 'No'
+    when z + y <= x then 'No'
+    else 'Yes'
+end as triangle
+from triangle;
+
+-- 180. Consecutive Numbers
+
+select distinct lo.num as ConsecutiveNums 
+from logs l, logs lo , logs lg
+where 1=1
+    and lo.num = l.num 
+    and lo.num = lg.num
+    and (l.id = lo.id + 1 and l.id = lg.id + 2);
+
+-- 1164. Product Price at a Given Date
+
+with prod as (
+    select product_id , max(change_date) as change_date 
+    from products
+    where change_date <= to_date('2019-08-16', 'YYYY-MM-DD')
+    group by product_id
+), product_d as (
+    select distinct product_id
+    from products
+)
+select  d.product_id , case
+    when pr.change_date is not null then p.new_price
+    else 10 
+    end as price 
+from product_d d left join prod pr
+    on d.product_id = pr.product_id 
+    left join products p
+    on p.product_id = pr.product_id and p.change_date = pr.change_date;
+
+-- 1204. Last Person to Fit in the Bus
+with qu as(
+select q1.person_name,
+       q1.turn,
+       SUM(q2.weight) as total_weight
+from queue q1, queue q2
+where q1.turn >= q2.turn
+group by q1.person_name, q1.turn
+having SUM(q2.weight) <= 1000
+), qu_max as (
+    select max(qu.turn) as turn
+    from queue q ,qu
+    where q.turn = qu.turn 
+)
+select person_name 
+from queue q , qu_max qm
+where q.turn = qm.turn;
+
+-- 1907. Count Salary Categories
+
+select 'Low Salary' as category,
+count(*) as accounts_count 
+from accounts
+where income < 20000
+
+union all
+
+select 'Average Salary' as category,
+count(*) as accounts_count
+from accounts
+where income between 20000 and 50000
+
+union all
+
+select 'High Salary' as category,
+count(*) as accounts_count
+from accounts
+where income > 50000;
+
+-- Subqueries
+--1978. Employees Whose Manager Left the Company
+
